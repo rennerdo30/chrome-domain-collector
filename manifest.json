@@ -1,0 +1,13 @@
+{
+    "manifest_version": 3,
+    "name": "Domain Collector",
+    "version": "1.0",
+    "permissions": ["webRequest", "storage", "activeTab"],
+    "host_permissions": ["<all_urls>"],
+    "background": {
+      "service_worker": "background.js"
+    },
+    "action": {
+      "default_popup": "popup.html"
+    }
+  }
