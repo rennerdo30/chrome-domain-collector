@@ -1,28 +1,62 @@
 document.addEventListener('DOMContentLoaded', () => {
   const domainListEl = document.getElementById('domainList');
   const countEl = document.getElementById('count');
+  const uniqueTldsEl = document.getElementById('uniqueTlds');
   const searchInput = document.getElementById('search');
   const copyButton = document.getElementById('copy');
   const exportButton = document.getElementById('export');
   const clearButton = document.getElementById('clear');
   const toastEl = document.getElementById('toast');
+  const toastTextEl = document.getElementById('toastText');
 
   let currentTabId = null;
   let allDomains = [];
 
-  // Helper to render the list
+  // Extract TLD from domain
+  const getTld = (domain) => {
+    const parts = domain.split('.');
+    return parts.length > 1 ? parts[parts.length - 1] : domain;
+  };
+
+  // Get unique TLDs count
+  const getUniqueTlds = (domains) => {
+    const tlds = new Set(domains.map(getTld));
+    return tlds.size;
+  };
+
+  // Get first letter for icon
+  const getIconLetter = (domain) => {
+    const cleaned = domain.replace(/^www\./, '');
+    return cleaned.charAt(0).toUpperCase();
+  };
+
+  // Render the domain list
   const renderList = (domains) => {
     domainListEl.innerHTML = '';
 
     if (domains.length === 0) {
-      domainListEl.innerHTML = '<div class="empty-state">No domains found</div>';
+      domainListEl.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+            </svg>
+          </div>
+          <h3>No domains yet</h3>
+          <p>Browse the web to start collecting domains</p>
+        </div>
+      `;
       return;
     }
 
     domains.forEach(domain => {
       const div = document.createElement('div');
       div.className = 'domain-item';
-      div.textContent = domain;
+      div.innerHTML = `
+        <div class="domain-icon">${getIconLetter(domain)}</div>
+        <span class="domain-text">${domain}</span>
+        <span class="copy-hint">Click to copy</span>
+      `;
       div.addEventListener('click', () => {
         navigator.clipboard.writeText(domain);
         showToast(`Copied: ${domain}`);
@@ -31,21 +65,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
-  // Helper to update count
-  const updateCount = () => {
+  // Update statistics
+  const updateStats = () => {
     countEl.textContent = allDomains.length;
+    uniqueTldsEl.textContent = getUniqueTlds(allDomains);
   };
 
-  // Helper to show toast
+  // Show toast notification
   const showToast = (message) => {
-    toastEl.textContent = message;
+    toastTextEl.textContent = message;
     toastEl.classList.add('show');
     setTimeout(() => {
       toastEl.classList.remove('show');
     }, 2000);
   };
 
-  // Helper to filter domains
+  // Filter domains based on search
   const filterDomains = () => {
     const query = searchInput.value.toLowerCase();
     const filtered = allDomains.filter(d => d.toLowerCase().includes(query));
@@ -60,15 +95,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // Load initial data
     chrome.storage.local.get(key, (data) => {
       allDomains = data[key] || [];
-      updateCount();
+      updateStats();
       filterDomains();
     });
 
-    // Listen for changes
+    // Listen for storage changes
     chrome.storage.onChanged.addListener((changes) => {
       if (changes[key]) {
         allDomains = changes[key].newValue || [];
-        updateCount();
+        updateStats();
         filterDomains();
       }
     });
@@ -77,34 +112,41 @@ document.addEventListener('DOMContentLoaded', () => {
   // Search handler
   searchInput.addEventListener('input', filterDomains);
 
-  // Copy handler
+  // Copy all domains
   copyButton.addEventListener('click', () => {
-    if (allDomains.length === 0) return;
+    if (allDomains.length === 0) {
+      showToast('No domains to copy');
+      return;
+    }
     navigator.clipboard.writeText(allDomains.join('\n'));
-    showToast('All domains copied!');
+    showToast(`Copied ${allDomains.length} domains!`);
   });
 
-  // Export CSV handler
+  // Export to CSV
   exportButton.addEventListener('click', () => {
-    if (allDomains.length === 0) return;
+    if (allDomains.length === 0) {
+      showToast('No domains to export');
+      return;
+    }
 
-    const csvContent = "data:text/csv;charset=utf-8," + allDomains.join("\n");
+    const csvContent = 'data:text/csv;charset=utf-8,Domain\n' + allDomains.join('\n');
     const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "domains.csv");
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `domains_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    showToast('Exported to CSV!');
   });
 
-  // Clear handler
+  // Clear all domains
   clearButton.addEventListener('click', () => {
     if (currentTabId) {
       const key = `domains_${currentTabId}`;
       chrome.storage.local.remove(key);
       allDomains = [];
-      updateCount();
+      updateStats();
       filterDomains();
       showToast('List cleared');
     }

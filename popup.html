@@ -3,168 +3,448 @@
 <head>
   <style>
     :root {
-      --primary-color: #4285f4;
-      --bg-color: #f8f9fa;
-      --text-color: #202124;
-      --border-color: #dadce0;
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --accent: #22d3ee;
+      --accent-dark: #06b6d4;
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-hover: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
-      width: 350px;
-      padding: 0;
+      width: 380px;
       margin: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-color);
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
 
     .header {
-      padding: 16px;
-      background: white;
-      border-bottom: 1px solid var(--border-color);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
     }
 
-    h3 {
-      margin: 0 0 12px 0;
-      font-size: 16px;
-      font-weight: 600;
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 100%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .header-content {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
     }
 
-    .badge {
-      background: var(--primary-color);
-      color: white;
-      padding: 2px 8px;
+    .logo {
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
+      background: rgba(255,255,255,0.15);
+      padding: 6px;
+      backdrop-filter: blur(10px);
+    }
+
+    .logo svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .header-text h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .header-text p {
+      margin: 4px 0 0;
       font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-card {
+      flex: 1;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .search-container {
+      padding: 12px 20px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
     }
 
     .search-box {
       width: 100%;
-      padding: 8px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      box-sizing: border-box;
+      padding: 10px 14px 10px 40px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
       font-size: 13px;
       outline: none;
-      transition: border-color 0.2s;
+      transition: all 0.2s ease;
+    }
+
+    .search-box::placeholder {
+      color: var(--text-muted);
     }
 
     .search-box:focus {
-      border-color: var(--primary-color);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+    }
+
+    .search-wrapper {
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
     }
 
     #domainList {
-      height: 250px;
+      height: 240px;
       overflow-y: auto;
-      padding: 8px 0;
-      background: white;
+      background: var(--bg);
+    }
+
+    #domainList::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #domainList::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    #domainList::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    #domainList::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
     }
 
     .domain-item {
-      padding: 8px 16px;
+      padding: 12px 20px;
       font-size: 13px;
-      border-bottom: 1px solid #f1f3f4;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
+      gap: 10px;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
     .domain-item:hover {
-      background-color: #f1f3f4;
+      background: var(--bg-hover);
     }
 
-    .domain-item:last-child {
-      border-bottom: none;
+    .domain-item:active {
+      background: var(--bg-card);
+    }
+
+    .domain-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: white;
+      text-transform: uppercase;
+    }
+
+    .domain-text {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .copy-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .domain-item:hover .copy-hint {
+      opacity: 1;
     }
 
     .empty-state {
-      padding: 32px;
+      padding: 48px 20px;
       text-align: center;
-      color: #5f6368;
+    }
+
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      background: var(--bg-card);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-icon svg {
+      width: 32px;
+      height: 32px;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .empty-state p {
+      margin: 0;
       font-size: 13px;
+      color: var(--text-muted);
     }
 
     .footer {
-      padding: 12px 16px;
-      background: white;
-      border-top: 1px solid var(--border-color);
+      padding: 16px 20px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
       display: flex;
-      gap: 8px;
+      gap: 10px;
     }
 
     button {
       flex: 1;
-      padding: 8px;
-      border: 1px solid var(--border-color);
-      background: white;
-      border-radius: 4px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
       cursor: pointer;
       font-size: 13px;
       font-weight: 500;
-      color: #3c4043;
-      transition: all 0.2s;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
-    button:hover {
-      background-color: #f1f3f4;
-      border-color: #dadce0;
+    button svg {
+      width: 16px;
+      height: 16px;
     }
 
     button.primary {
-      background-color: var(--primary-color);
-      color: white;
-      border: none;
+      background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+      color: var(--bg);
     }
 
     button.primary:hover {
-      background-color: #3367d6;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(34, 211, 238, 0.3);
+    }
+
+    button.primary:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--text-muted);
+    }
+
+    button.danger {
+      background: var(--bg);
+      color: var(--danger);
+      border: 1px solid var(--border);
+    }
+
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: var(--danger);
     }
 
     .toast {
       position: fixed;
-      bottom: 60px;
+      bottom: 80px;
       left: 50%;
-      transform: translateX(-50%);
-      background: #323232;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--success);
       color: white;
-      padding: 8px 16px;
-      border-radius: 4px;
-      font-size: 12px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
       opacity: 0;
-      transition: opacity 0.3s;
+      transition: all 0.3s ease;
       pointer-events: none;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast svg {
+      width: 16px;
+      height: 16px;
     }
 
     .toast.show {
       opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h3>
-      Visited Domains
-      <span id="count" class="badge">0</span>
-    </h3>
-    <input type="text" id="search" class="search-box" placeholder="Search domains...">
+    <div class="header-content">
+      <div class="logo">
+        <svg viewBox="0 0 128 128">
+          <defs>
+            <linearGradient id="globeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#6366f1"/>
+              <stop offset="100%" style="stop-color:#8b5cf6"/>
+            </linearGradient>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#22d3ee"/>
+              <stop offset="100%" style="stop-color:#06b6d4"/>
+            </linearGradient>
+          </defs>
+          <circle cx="64" cy="64" r="56" fill="url(#globeGrad)"/>
+          <ellipse cx="64" cy="64" rx="44" ry="16" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+          <ellipse cx="64" cy="64" rx="44" ry="32" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+          <ellipse cx="64" cy="64" rx="44" ry="44" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+          <ellipse cx="64" cy="64" rx="16" ry="44" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+          <ellipse cx="64" cy="64" rx="32" ry="44" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+          <circle cx="64" cy="64" r="48" fill="none" stroke="url(#ringGrad)" stroke-width="4" stroke-dasharray="12 6" opacity="0.9"/>
+          <circle cx="36" cy="44" r="6" fill="#22d3ee"/><circle cx="36" cy="44" r="3" fill="white"/>
+          <circle cx="92" cy="52" r="6" fill="#22d3ee"/><circle cx="92" cy="52" r="3" fill="white"/>
+          <circle cx="48" cy="88" r="6" fill="#22d3ee"/><circle cx="48" cy="88" r="3" fill="white"/>
+          <circle cx="88" cy="80" r="6" fill="#22d3ee"/><circle cx="88" cy="80" r="3" fill="white"/>
+          <circle cx="64" cy="32" r="6" fill="#f472b6"/><circle cx="64" cy="32" r="3" fill="white"/>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>Domain Collector</h1>
+        <p>Tracking domains for this tab</p>
+      </div>
+    </div>
   </div>
 
-  <div id="domainList">
-    <!-- Items will be injected here -->
+  <div class="stats">
+    <div class="stat-card">
+      <div id="count" class="stat-value">0</div>
+      <div class="stat-label">Domains</div>
+    </div>
+    <div class="stat-card">
+      <div id="uniqueTlds" class="stat-value">0</div>
+      <div class="stat-label">Unique TLDs</div>
+    </div>
   </div>
+
+  <div class="search-container">
+    <div class="search-wrapper">
+      <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <input type="text" id="search" class="search-box" placeholder="Search domains...">
+    </div>
+  </div>
+
+  <div id="domainList"></div>
 
   <div class="footer">
-    <button id="copy" class="primary">Copy All</button>
-    <button id="export">Export CSV</button>
-    <button id="clear">Clear</button>
+    <button id="copy" class="primary">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+      </svg>
+      Copy
+    </button>
+    <button id="export" class="secondary">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+      </svg>
+      Export
+    </button>
+    <button id="clear" class="danger">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+      </svg>
+      Clear
+    </button>
   </div>
 
-  <div id="toast" class="toast">Copied to clipboard!</div>
+  <div id="toast" class="toast">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toastText">Copied!</span>
+  </div>
 
   <script src="popup.js"></script>
 </body>
