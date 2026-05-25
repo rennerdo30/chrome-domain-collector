@@ -23,6 +23,7 @@
 
 - **Real-time Tracking** — Automatically collects unique domains as you browse
 - **Per-tab Storage** — Each tab maintains its own domain list
+- **Smart Provider Filter** — Hide common shared infrastructure domains from copy/export
 - **Search & Filter** — Quickly find specific domains in your list
 - **One-click Copy** — Copy individual domains or the entire list
 - **CSV Export** — Download your domains as a CSV file
@@ -55,6 +56,7 @@
 3. Use the popup to:
    - **Search** domains using the search bar
    - **Copy** individual domains by clicking them
+   - Toggle **Smart filter** to hide or show shared providers
    - **Copy All** to clipboard with the Copy button
    - **Export** to CSV for external use
    - **Clear** the list when you're done
@@ -77,6 +79,7 @@ chrome-domain-collector/
 ├── background.js      # Service worker for domain collection
 ├── popup.html         # Extension popup UI
 ├── popup.js           # Popup logic and interactions
+├── providerFilters.js # Shared provider filtering rules
 ├── icons/
 │   ├── logo.svg       # Source logo
 │   ├── icon16.png     # 16x16 icon

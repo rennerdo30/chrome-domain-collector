@@ -15,6 +15,7 @@
       --border: #334155;
       --success: #10b981;
       --danger: #ef4444;
+      --warning: #f59e0b;
     }
 
     * {
@@ -113,6 +114,34 @@
       margin-top: 4px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .filter-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .filter-label input {
+      accent-color: var(--accent-dark);
+    }
+
+    .filtered-count {
+      color: var(--warning);
+      font-size: 12px;
+      white-space: nowrap;
     }
 
     .search-container {
@@ -407,6 +436,14 @@
     </div>
   </div>
 
+  <div class="filter-bar">
+    <label class="filter-label">
+      <input type="checkbox" id="smartFilter" checked>
+      Smart filter
+    </label>
+    <span class="filtered-count"><span id="hiddenProviders">0</span> hidden</span>
+  </div>
+
   <div class="search-container">
     <div class="search-wrapper">
       <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -446,6 +483,7 @@
     <span id="toastText">Copied!</span>
   </div>
 
+  <script src="providerFilters.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
