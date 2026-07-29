@@ -19,11 +19,17 @@
 
 ---
 
+## What it does
+
+A Manifest V3 service worker watches completed network requests and records the hostname of every request a tab makes — the page you opened plus each CDN, API and tracker it pulls in. Each tab keeps its own list in `chrome.storage.local`, and the list is deleted as soon as the tab closes. The popup shows the current tab's list with search, a filter for shared infrastructure hosts, copy and CSV export.
+
+It is a quick way to answer "what did this page actually talk to?" without opening DevTools.
+
 ## Features
 
 - **Real-time Tracking** — Automatically collects unique domains as you browse
 - **Per-tab Storage** — Each tab maintains its own domain list
-- **Smart Provider Filter** — Hide common shared infrastructure domains from copy/export
+- **Smart Provider Filter** — Hide common shared infrastructure domains (Google, gstatic, cdnjs, …) from the list, copy and export; the list lives in `providerFilters.js`
 - **Search & Filter** — Quickly find specific domains in your list
 - **One-click Copy** — Copy individual domains or the entire list
 - **CSV Export** — Download your domains as a CSV file
@@ -36,7 +42,7 @@
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/yourusername/chrome-domain-collector.git
+   git clone https://github.com/rennerdo30/chrome-domain-collector.git
    ```
 
 2. Open Chrome and navigate to `chrome://extensions`
@@ -44,6 +50,8 @@
 3. Enable **Developer mode** in the top right corner
 
 4. Click **Load unpacked** and select the cloned directory
+
+There is no build step — the repository is the unpacked extension.
 
 ### From Chrome Web Store
 
@@ -71,6 +79,16 @@ Domain Collector is designed with privacy in mind:
 - **Automatic Cleanup** — Data is automatically removed when tabs close
 - **No Tracking** — The extension does not track your browsing history
 
+### Permissions and why they are needed
+
+| Permission | Why |
+| --- | --- |
+| `webRequest` + `<all_urls>` | See the URL of completed requests in order to extract hostnames. Chrome will warn that the extension can "read your browsing history" — this is the reason. |
+| `storage` | Keep the per-tab domain lists in `chrome.storage.local`. |
+| `activeTab` | Show the list for the tab the popup was opened from. |
+
+The extension only observes requests; it never issues any of its own, and nothing is written outside `chrome.storage.local`.
+
 ## Project Structure
 
 ```
@@ -88,6 +106,8 @@ chrome-domain-collector/
 │   └── icon128.png    # 128x128 icon
 └── README.md
 ```
+
+Plain JavaScript, HTML and CSS against the Chrome extension APIs — no framework, no bundler, no dependencies.
 
 ## Contributing
 
